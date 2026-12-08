@@ -107,5 +107,9 @@ describe("Admin-issued private-room invitations", () => {
     expect(change.status).toBe(403);
     const created = await api("/api/rooms", as(member, "POST", { kind: "closed", name: "Private", memberIds: [member.user.id, admin.user.id] }));
     expect(created.status).toBe(403);
+    const privateRoom = await createRoom("Private", { as: member, closedTo: [member.user.id] });
+    const membership = await api(`/api/rooms/${privateRoom.id}/members`, as(member, "PATCH", { addedIds: [admin.user.id] }));
+    expect(membership.status).toBe(403);
+    expect((await api(`/api/rooms/${privateRoom.id}/settings`, as(admin))).status).toBe(404);
   });
 });
